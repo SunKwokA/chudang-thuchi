@@ -12,9 +12,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Chú Đăng Thu Chi" />
 
-  <!-- Neon Icon SVG Data URI -->
-  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23121518'/%3E%3Cpath fill='%2300FF66' d='M68 20c14 7 22 19 25 34 3-7 3-15 0-22 6 7 9 16 9 27 0 18-9 31-24 35-6 2-12 2-17 0 4-3 8-5 11-7-7 2-14 2-20 0 11-5 19-12 24-21-10 5-22 8-36 7 1-11 6-20 15-26-2-6 1-14 7-20 7-6 16-9 26-9-2 3-3 5-4 7 8-3 15-8 21-14-1 5-2 9-3 12zm-24 44c-6 0-11 5-11 12 0 7 4 13 10 16 2 1 3 0 3-2-1-5-1-10 1-15 2-4 5-6 8-6 2 0 3 2 2 4-1 3-1 6 1 9 2 3 5 4 7 2 2-2 2-6 0-10-4-8-11-12-19-12zm15 6c5 0 10-1 15-3 1 5 0 10-3 14-3 4-7 6-11 5-3-1-5-4-4-8 0-3 1-6 3-8zm-10 29c7-4 15-6 23-5 6 1 11 4 13 9 2 5 0 10-4 13-5 3-13 3-22 1-8-2-14-6-17-12-2-3 1-5 7-6zm23 6c-3 0-6 1-8 2 2 2 5 2 8 2 3 0 5-1 6-2-2-1-4-2-6-2z'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23121518'/%3E%3Cpath fill='%2300FF66' d='M68 20c14 7 22 19 25 34 3-7 3-15 0-22 6 7 9 16 9 27 0 18-9 31-24 35-6 2-12 2-17 0 4-3 8-5 11-7-7 2-14 2-20 0 11-5 19-12 24-21-10 5-22 8-36 7 1-11 6-20 15-26-2-6 1-14 7-20 7-6 16-9 26-9-2 3-3 5-4 7 8-3 15-8 21-14-1 5-2 9-3 12zm-24 44c-6 0-11 5-11 12 0 7 4 13 10 16 2 1 3 0 3-2-1-5-1-10 1-15 2-4 5-6 8-6 2 0 3 2 2 4-1 3-1 6 1 9 2 3 5 4 7 2 2-2 2-6 0-10-4-8-11-12-19-12zm15 6c5 0 10-1 15-3 1 5 0 10-3 14-3 4-7 6-11 5-3-1-5-4-4-8 0-3 1-6 3-8zm-10 29c7-4 15-6 23-5 6 1 11 4 13 9 2 5 0 10-4 13-5 3-13 3-22 1-8-2-14-6-17-12-2-3 1-5 7-6zm23 6c-3 0-6 1-8 2 2 2 5 2 8 2 3 0 5-1 6-2-2-1-4-2-6-2z'/%3E%3C/svg%3E" />
+  <!-- Dùng trực tiếp ảnh icon gốc của bạn (đặt cùng thư mục index.html) -->
+  <link id="favicon" rel="icon" type="image/jpeg" href="./icon.jpg" />
+  <link rel="apple-touch-icon" href="./icon.jpg" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -62,16 +62,10 @@
 <body class="min-h-screen pb-28">
   <div class="max-w-md mx-auto min-h-screen flex flex-col">
 
-    <!-- Brand Header -->
-    <header class="sticky top-0 z-30 bg-[#0B0D0F]/95 backdrop-blur border-b border-border px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <svg viewBox="0 0 64 64" class="w-9 h-9 shrink-0 rounded-xl bg-[#15191E] border border-border p-1" aria-hidden="true">
-          <path fill="#00FF66" d="M34 9c7 4 11 10 13 18 2-4 2-8 0-12 3 4 5 9 5 14 0 10-5 17-13 19-3 1-6 1-9 0 2-2 4-3 6-4-4 1-7 1-11 0 6-3 10-7 13-12-5 3-12 4-19 4 1-6 3-11 8-14-1-3 1-8 4-11 4-3 9-5 14-5-1 2-2 3-2 4 4-2 8-4 11-8-1 3-1 5-2 7zm-13 24c-3 0-6 3-6 7 0 4 2 7 5 9 1 0 2 0 2-1-1-3-1-6 1-8 1-2 3-3 4-3 1 0 2 1 1 2-1 2-1 4 1 5 1 2 3 2 4 1 1-1 1-3 0-5-2-5-6-7-10-7zm8 3c3 0 5-1 8-2 0 3 0 5-2 8-2 2-4 3-6 3-2-1-3-2-2-4 0-2 1-3 2-5zm-5 16c4-2 8-3 12-3 3 1 6 2 7 5 1 3 0 6-2 7-3 2-7 2-12 1-4-1-7-3-9-7-1-2 1-3 4-3zm12 3c-2 0-3 1-4 1 1 1 3 1 4 1 2 0 3-1 3-1-1-1-2-1-3-1z"/>
-        </svg>
-        <div class="leading-tight truncate">
-          <div class="text-sm font-extrabold tracking-wide text-[#00FF66]">CHÚ ĐĂNG</div>
-          <div class="text-[10px] tracking-[0.18em] text-slate-300 uppercase">ART IS ENDLESS</div>
-        </div>
+    <!-- Brand Header: dùng trực tiếp ảnh logo gốc của bạn -->
+    <header class="sticky top-0 z-30 bg-[#0B0D0F]/95 backdrop-blur border-b border-border px-3 py-2 flex items-center justify-between gap-2">
+      <div class="h-10 rounded-xl overflow-hidden bg-[#1A1A1A] border border-border flex items-center min-w-0">
+        <img src="./logo.jpg" alt="CHÚ ĐĂNG - ART IS ENDLESS" class="h-full w-auto max-w-[230px] object-contain block" />
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
@@ -96,9 +90,8 @@
     <!-- Main Content -->
     <main class="flex-1 px-4 pt-3 space-y-4">
 
-      <!-- TAB: TUẦN (OVERVIEW + CALENDAR + LIST) -->
+      <!-- TAB: TUẦN -->
       <section id="viewWeek" class="space-y-4">
-        <!-- Week Switcher -->
         <div class="flex items-center justify-between bg-card border border-border rounded-2xl px-3 py-2">
           <button id="btnPrevWeek" class="w-9 h-9 rounded-xl bg-card2 flex items-center justify-center text-slate-200 active:scale-95">‹</button>
           <div class="text-center">
@@ -108,7 +101,6 @@
           <button id="btnNextWeek" class="w-9 h-9 rounded-xl bg-card2 flex items-center justify-center text-slate-200 active:scale-95">›</button>
         </div>
 
-        <!-- Hero Balance Card -->
         <div class="rounded-3xl bg-gradient-to-br from-[#171D24] via-[#13181E] to-[#0E1318] border border-border p-4 shadow-lg">
           <div class="flex items-center justify-between">
             <span class="text-xs uppercase tracking-wider text-muted">Số dư tuần</span>
@@ -132,7 +124,6 @@
           </div>
         </div>
 
-        <!-- 7-Day Strip (T2 - CN) -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <h2 class="text-xs font-semibold uppercase tracking-wider text-muted">Lịch 7 ngày (T2 – CN)</h2>
@@ -141,7 +132,6 @@
           <div id="dayStrip" class="grid grid-cols-7 gap-1.5"></div>
         </div>
 
-        <!-- Transactions List -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <h2 id="listTitle" class="text-xs font-semibold uppercase tracking-wider text-muted">Giao dịch trong tuần</h2>
@@ -187,7 +177,6 @@
           </div>
         </div>
       </section>
-
     </main>
 
     <!-- Floating Bottom Nav -->
@@ -223,13 +212,11 @@
           </div>
         </div>
 
-        <!-- Type Switch -->
         <div class="grid grid-cols-2 gap-1.5 bg-card p-1 rounded-2xl border border-border">
           <button id="typeExpense" type="button" class="py-2 rounded-xl text-sm font-bold bg-expense/20 text-expense">Chi tiêu</button>
           <button id="typeIncome" type="button" class="py-2 rounded-xl text-sm font-bold text-muted">Thu nhập</button>
         </div>
 
-        <!-- Amount + Expression -->
         <div class="bg-card border border-border rounded-2xl p-3 space-y-2.5">
           <div class="flex items-center justify-between text-xs text-muted">
             <span>Số tiền (hỗ trợ +, -, *, / hoặc số)</span>
@@ -241,7 +228,6 @@
             <span class="text-muted font-bold">đ</span>
           </div>
 
-          <!-- Quick Adjust Buttons -->
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
             <button type="button" data-delta="-100000" class="delta-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-card2 text-expense border border-white/5">-100k</button>
             <button type="button" data-delta="-50000" class="delta-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-card2 text-expense border border-white/5">-50k</button>
@@ -253,18 +239,15 @@
           </div>
         </div>
 
-        <!-- Date -->
         <div class="flex items-center justify-between bg-card border border-border rounded-2xl px-3 py-2">
           <button id="btnPrevDay" type="button" class="w-8 h-8 rounded-xl bg-card2 text-slate-200">‹</button>
           <input id="txDateInput" type="date" class="bg-transparent text-sm font-semibold text-white num focus:outline-none" />
           <button id="btnNextDay" type="button" class="w-8 h-8 rounded-xl bg-card2 text-slate-200">›</button>
         </div>
 
-        <!-- Note -->
         <input id="txNoteInput" type="text" placeholder="Ghi chú (vd: Cà phê sáng, dây điện 12V...)"
           class="w-full bg-card border border-border rounded-2xl px-4 py-3 text-sm text-white placeholder:text-muted focus:outline-none focus:border-[#00FF66]" />
 
-        <!-- Categories Grid (Last slot is "Sửa") -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold uppercase tracking-wider text-muted">Danh mục</span>
@@ -293,7 +276,6 @@
           <button id="btnCloseCatModal" class="w-8 h-8 rounded-full bg-card2 text-slate-300">✕</button>
         </div>
 
-        <!-- Select existing category to edit -->
         <div>
           <div class="text-xs text-muted mb-1.5">Chọn mục cần sửa</div>
           <div id="catEditList" class="flex flex-wrap gap-1.5"></div>
@@ -419,7 +401,7 @@
 
     function getMonday(dateStr) {
       const d = new Date(dateStr + 'T00:00:00');
-      const day = d.getDay(); // 0=Sun
+      const day = d.getDay();
       const diff = day === 0 ? -6 : 1 - day;
       d.setDate(d.getDate() + diff);
       return toISO(d);
@@ -445,21 +427,16 @@
       return `<svg class="${cls}" style="color:${color}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${path}</svg>`;
     }
 
-    // State
     const todayISO = toISO(new Date());
     let currentWeekStart = getMonday(todayISO);
     let selectedDayFilter = null;
     let activeTab = 'week';
 
-    // Sheet State
     let editingTxId = null;
     let sheetType = 'expense';
     let selectedCatId = null;
-
-    // Category Modal State
     let editingCatId = null;
 
-    // Charts
     let barChart = null;
     let pieChart = null;
 
@@ -518,7 +495,6 @@
         resetBtn.classList.add('hidden');
       }
 
-      // Day Strip
       const strip = document.getElementById('dayStrip');
       strip.innerHTML = days.map(d => {
         const dayTx = weekTx.filter(t => t.date === d.iso);
@@ -528,9 +504,7 @@
         const isToday = d.iso === todayISO;
         return `
           <button data-day="${d.iso}" class="day-pill rounded-2xl py-2 px-1 flex flex-col items-center gap-1 border transition ${
-            active
-              ? 'bg-[#00FF66]/15 border-[#00FF66] text-white'
-              : 'bg-card border-border text-slate-300'
+            active ? 'bg-[#00FF66]/15 border-[#00FF66] text-white' : 'bg-card border-border text-slate-300'
           }">
             <span class="text-[10px] ${isToday ? 'text-[#00FF66] font-bold' : 'text-muted'}">${d.label}</span>
             <span class="text-xs font-bold num">${d.iso.slice(8)}</span>
@@ -550,7 +524,6 @@
         });
       });
 
-      // Transactions grouped by date
       const filtered = getFilteredTx();
       document.getElementById('txCount').textContent = `${filtered.length} mục`;
       document.getElementById('listTitle').textContent = selectedDayFilter ? `Giao dịch ${formatDM(selectedDayFilter)}` : 'Giao dịch trong tuần';
@@ -685,7 +658,6 @@
       }
     }
 
-    // Expression Evaluator
     function evalAmountExpr(raw) {
       const cleaned = String(raw || '').replace(/[^\d+\-*/().]/g, '');
       if (!cleaned) return 0;
@@ -698,7 +670,6 @@
       }
     }
 
-    // Sheet Controls
     function openAddSheet() {
       editingTxId = null;
       sheetType = 'expense';
@@ -783,7 +754,6 @@
       document.getElementById('btnOpenCatModal').addEventListener('click', openCatModal);
     }
 
-    // Category Modal
     function openCatModal() {
       const list = cats[sheetType];
       editingCatId = list.some(c => c.id === selectedCatId) ? selectedCatId : (list[0]?.id || null);
@@ -840,7 +810,6 @@
       });
     }
 
-    // Event Wiring
     document.getElementById('btnOpenAdd').addEventListener('click', openAddSheet);
     document.getElementById('btnCloseSheet').addEventListener('click', closeSheet);
     document.getElementById('txBackdrop').addEventListener('click', closeSheet);
@@ -915,7 +884,6 @@
       if (activeTab === 'report') renderReport();
     });
 
-    // Category Modal Events
     document.getElementById('btnCloseCatModal').addEventListener('click', () => document.getElementById('catModal').classList.add('hidden'));
     document.getElementById('catBackdrop').addEventListener('click', () => document.getElementById('catModal').classList.add('hidden'));
 
@@ -968,7 +936,6 @@
       renderWeek();
     });
 
-    // Week & Search & Tabs
     function shiftWeek(delta) {
       currentWeekStart = addDays(currentWeekStart, delta * 7);
       selectedDayFilter = null;
@@ -1025,7 +992,6 @@
       });
     });
 
-    // Export / Import JSON
     document.getElementById('btnExportJson').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify({ cats, txs }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -1052,7 +1018,6 @@
       e.target.value = '';
     });
 
-    // Init
     renderWeek();
   </script>
 </body>
