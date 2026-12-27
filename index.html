@@ -3,144 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sổ Thu Chi</title>
+  <title>Sổ Thu Chi - Chú Đăng</title>
+
+  <!-- PWA / Android Meta -->
   <meta name="theme-color" content="#0B0D0F" />
-  <link rel="icon" type="image/jpeg" href="./icon.jpg" />
-  <link rel="apple-touch-icon" href="./icon.jpg" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    body { background: #0B0D0F; color: #F3F6FA; font-family: system-ui, -apple-system, sans-serif; }
-    .num { font-variant-numeric: tabular-nums; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
-</head>
-<body class="min-h-screen pb-24">
-  <div class="max-w-md mx-auto min-h-screen flex flex-col">
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Chú Đăng Thu Chi" />
 
-    <!-- Header: chỉ dùng ảnh gốc ./logo.jpg -->
-    <header class="sticky top-0 z-30 bg-[#0B0D0F]/95 border-b border-[#232931] px-3 py-2 flex items-center justify-between gap-2">
-      <div class="h-10 flex items-center min-w-0">
-        <img src="./logo.jpg" alt="Logo" class="h-full w-auto max-w-[230px] object-contain rounded-lg" onerror="this.style.display='none'" />
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnToday" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#15191E] border border-[#232931]">Tuần này</button>
-        <button id="btnSearchToggle" class="w-9 h-9 rounded-xl bg-[#15191E] border border-[#232931] text-sm">🔍</button>
-      </div>
-    </header>
-
-    <div id="searchWrap" class="hidden px-4 pt-3">
-      <input id="searchInput" type="text" placeholder="Tìm ghi chú, danh mục..." class="w-full bg-[#15191E] border border-[#232931] rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#00FF66]" />
-    </div>
-
-    <main class="flex-1 px-4 pt-3 space-y-4">
-      <section id="viewWeek" class="space-y-4">
-        <div class="flex items-center justify-between bg-[#15191E] border border-[#232931] rounded-2xl px-3 py-2">
-          <button id="btnPrevWeek" class="w-9 h-9 rounded-xl bg-[#1C2229]">‹</button>
-          <div class="text-center">
-            <div id="weekLabel" class="text-sm font-bold num"></div>
-            <div id="dayFilterLabel" class="text-[11px] text-[#00FF66] hidden"></div>
-          </div>
-          <button id="btnNextWeek" class="w-9 h-9 rounded-xl bg-[#1C2229]">›</button>
-        </div>
-
-        <div class="rounded-3xl bg-[#15191E] border border-[#232931] p-4">
-          <div class="flex items-center justify-between">
-            <span class="text-xs uppercase text-[#8A94A6]">Số dư tuần</span>
-            <button id="btnClearDay" class="hidden text-[11px] text-[#00FF66]">Xem cả tuần</button>
-          </div>
-          <div id="weekNet" class="text-3xl font-extrabold mt-1 num">0đ</div>
-          <div class="grid grid-cols-2 gap-2.5 mt-3">
-            <div class="rounded-2xl bg-[#1C2229] p-3">
-              <div class="text-[11px] text-[#8A94A6]">Thu nhập</div>
-              <div id="weekIncome" class="text-base font-bold text-[#38BDF8] mt-1 num">0đ</div>
-            </div>
-            <div class="rounded-2xl bg-[#1C2229] p-3">
-              <div class="text-[11px] text-[#8A94A6]">Chi tiêu</div>
-              <div id="weekExpense" class="text-base font-bold text-[#FB7185] mt-1 num">0đ</div>
-            </div>
-          </div>
-        </div>
-
-        <div id="dayStrip" class="grid grid-cols-7 gap-1.5"></div>
-        <div id="txList" class="space-y-3"></div>
-      </section>
-
-      <section id="viewReport" class="hidden space-y-4">
-        <div class="bg-[#15191E] border border-[#232931] rounded-3xl p-4">
-          <div class="text-xs uppercase text-[#8A94A6] mb-2">Thu vs Chi theo ngày</div>
-          <div class="h-52"><canvas id="barChart"></canvas></div>
-        </div>
-        <div class="bg-[#15191E] border border-[#232931] rounded-3xl p-4">
-          <div class="text-xs uppercase text-[#8A94A6] mb-2">Tỷ trọng chi tiêu</div>
-          <div class="h-52"><canvas id="pieChart"></canvas></div>
-          <div id="breakdown" class="mt-3 space-y-2"></div>
-        </div>
-        <div class="bg-[#15191E] border border-[#232931] rounded-2xl p-3 flex items-center justify-between gap-2">
-          <span class="text-xs text-[#8A94A6]">Sao lưu dữ liệu</span>
-          <div class="flex gap-2">
-            <button id="btnExport" class="px-3 py-1.5 rounded-xl text-xs bg-[#1C2229]">Xuất JSON</button>
-            <label class="px-3 py-1.5 rounded-xl text-xs bg-[#1C2229] cursor-pointer">
-              Nhập <input id="fileImport" type="file" accept="application/json" class="hidden" />
-            </label>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#0F1318]/95 border-t border-white/10">
-      <div class="max-w-md mx-auto px-8 py-2.5 flex items-center justify-between">
-        <button data-tab="week" class="nav-btn text-xs font-semibold text-[#00FF66]">Tuần</button>
-        <button id="btnOpenAdd" class="-mt-6 w-14 h-14 rounded-2xl bg-[#00FF66] text-[#07110B] text-2xl font-extrabold shadow-lg">+</button>
-        <button data-tab="report" class="nav-btn text-xs font-semibold text-[#8A94A6]">Báo cáo</button>
-      </div>
-    </nav>
-  </div>
-
-  <!-- Sheet Giao dịch -->
-  <div id="txSheet" class="fixed inset-0 z-50 hidden">
-    <div id="txBackdrop" class="absolute inset-0 bg-black/75"></div>
-    <div class="relative max-w-md mx-auto h-full flex items-end pointer-events-none">
-      <div class="w-full pointer-events-auto bg-[#12161B] border-t border-[#232931] rounded-t-3xl p-4 max-h-[92vh] overflow-y-auto no-scrollbar space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 id="sheetTitle" class="text-base font-bold">Thêm giao dịch</h3>
-          <div class="flex gap-2">
-            <button id="btnDeleteTx" class="hidden px-3 py-1 rounded-xl text-xs bg-[#FB7185]/20 text-[#FB7185]">Xóa</button>
-            <button id="btnCloseSheet" class="w-8 h-8 rounded-full bg-[#1C2229]">✕</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-1.5 bg-[#15191E] p-1 rounded-2xl">
-          <button id="typeExpense" type="button" class="py-2 rounded-xl text-sm font-bold bg-[#FB7185]/20 text-[#FB7185]">Chi tiêu</button>
-          <button id="typeIncome" type="button" class="py-2 rounded-xl text-sm font-bold text-[#8A94A6]">Thu nhập</button>
-        </div>
-
-        <div class="bg-[#15191E] border border-[#232931] rounded-2xl p-3 space-y-2">
-          <div class="flex justify-between text-xs text-[#8A94A6]">
-            <span>Số tiền (hỗ trợ +, -, *, /)</span>
-            <button id="btnEval" type="button" class="text-[#00FF66] font-semibold">Tính =</button>
-          </div>
-          <input id="txAmount" type="text" inputmode="decimal" placeholder="0" class="w-full bg-transparent text-2xl font-extrabold num focus:outline-none" />
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-            <button type="button" data-d="-100000" class="d-btn shrink-0 px-2.5 py-1 rounded-xl text-xs bg-[#1C2229] text-[#FB7185]">-100k</button>
-            <button type="button" data-d="-50000" class="d-btn shrink-0 px-2.5 py-1 rounded-xl text-xs bg-[#1C2229] text-[#FB7185]">-50k</button>
-            <button type="button" data-d="-10000" class="d-btn shrink-0 px-2.5 py-1 rounded-xl text-xs bg-[#1C2229] text-[#FB7185]">-10k</button>
-            <button type="button" data-d="10000" class="d-btn shrink-0 px-2.5 py-1 rounded-xl text-xs bg-[#1C2229] text-[#00FF66]">+10k</button>
-            <button type="button" data-d="50000" class="d-btn shrink-0 px-2.5 py-1 rounded-xl text-xs bg-[#1C2229] text-[#00FF66]">+50k</button>
-            <button type="button" data-d="100000" class="d-btn shrink-0 px-2.5 py-1 rounded-xl text-xs bg-[#1C2229] text-[#00FF66]">+100k</button>
-          </div>
-        </div>
-
-        <input id="txDate" type="date" class="w-full bg-[#15191E] border border-[#232931] rounded-2xl px-4 py-2.5 text-sm num" />
-        <input id="txNote" type="text" placeholder="Ghi chú..." class="w-full bg-[#15191E] border border-[#232931] rounded-2xl px-4 py-2.5 text-sm" />
-
-        <div id="catGrid" class="grid grid-cols-4 gap-2"></div>
-        <button id="btnSaveTx" type="button" class="w-full py-3.5 rounded-2xl bg-[#00FF66] text-[#07110B] font-extrabold text-sm">Lưu giao dịch</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Sửa Danh Mục -->
-  <div
+  <!-- Neon Icon SVG Data URI -->
+  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23121518'/%3E%3Cpath fill='%2300FF66' d='M68 20c14 7 22 19 25 34 3-7 3-15 0-22 6 7 9 16 9 27 0 18-9 31-24 35-6 2-12 2-17 0 4-3 8-5 11-7-7 2-14 2-20 0 11-5 19-12 24-21-10 5-22 8-36 7 1-11 6-20 15-26-2-6 1-14 7-20 7-6 16-9 26-9-2 3-3 5-4 7 8-3 15-8 21-14-1 5-2 9-3 12zm-24 44c-6 0-11 5-11 12 0 7 4 13 10 16 2 1 3 0 3-2-1-5-1-10 1-15 2-4 5-6 8-6 2 0 3 2 2 4-1 3-1 6 1 9 2 3 5 4 7 2 2-2 2-6 0-10-4-8-11-12-19-12zm15 6c5 0 10-1 15-3 1 5 0 10-3 14-3 4-7 6-11 5-3-1-5-4-4-8 0-3 1-6 3-8zm-10 29c7-4 15-6 23-5 6 1 11 4 13 9 2 5 0 10-4 13-5 3-13 3-22 1-8-2-14-6-17-12-2-3 1-5 7-6zm23 6c-3 0-6 1-8 2 2 2 5 2 8 2 3 0 5-1 6-2-2-1-4-2-6-2z'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23121518'/%3E%3Cpath fill='%2300FF66'
