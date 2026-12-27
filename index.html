@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sổ Thu Chi - Chú Đăng</title>
+
+  <!-- PWA / Android Meta -->
+  <meta name="theme-color" content="#0B0D0F" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Chú Đăng Thu Chi" />
+
+  <!-- Dùng trực tiếp ảnh icon gốc của bạn (đặt cùng thư mục index.html) -->
+  <link id="favicon" rel="icon" type="image/jpeg" href="./icon.jpg" />
+  <link rel="apple-touch-icon" href="./icon.jpg" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bg: '#0B0D0F',
+            card: '#15191E',
+            card2: '#1C2229',
+            border: '#232931',
+            neon: '#00FF66',
+            accent: '#00E676',
+            income: '#38BDF8',
+            expense: '#FB7185',
+            muted: '#8A94A6'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #0B0D0F;
+      color: #F3F6FA;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+    .glass-nav {
+      background: rgba(15, 19, 24, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-28">
+  <div class="max-w-md mx-auto min-h-screen flex flex-col">
+
+    <!-- Brand Header: dùng trực tiếp ảnh logo gốc của bạn -->
+    <header class="sticky top-0 z-30 bg-[#0B0D0F]/95 backdrop-blur border-b border-border px-3 py-2 flex items-center justify-between gap-2">
+      <div class="h-10 rounded-xl overflow-hidden bg-[#1A1A1A] border border-border flex items-center min-w-0">
+        <img src="./logo.jpg" alt="CHÚ ĐĂNG - ART IS ENDLESS" class="h-full w-auto max-w-[230px] object-contain block" />
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnToday" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-card border border-border text-slate-200 hover:border-[#00FF66]/50">
+          Tuần này
+        </button>
+        <button id="btnSearchToggle" class="w-9 h-9 rounded-xl bg-card border border-border flex items-center justify-center text-slate-200 hover:border-[#00FF66]/50" title="Tìm kiếm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div id="searchWrap" class="hidden px-4 pt-3">
+      <div class="relative">
+        <input id="searchInput" type="text" placeholder="Tìm ghi chú, danh mục hoặc số tiền..."
+          class="w-full bg-card border border-border rounded-2xl px-4 py-2.5 pr-9 text-sm text-white placeholder:text-muted focus:outline-none focus:border-[#00FF66]" />
+        <button id="btnClearSearch" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-white text-xs">✕</button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 pt-3 space-y-4">
+
+      <!-- TAB: TUẦN -->
+      <section id="viewWeek" class="space-y-4">
+        <div class="flex items-center justify-between bg-card border border-border rounded-2xl px-3 py-2">
+          <button id="btnPrevWeek" class="w-9 h-9 rounded-xl bg-card2 flex items-center justify-center text-slate-200 active:scale-95">‹</button>
+          <div class="text-center">
+            <div id="weekLabel" class="text-sm font-bold text-white num"></div>
+            <div id="weekFilterBadge" class="text-[11px] text-[#00FF66] hidden">Đang lọc theo ngày</div>
+          </div>
+          <button id="btnNextWeek" class="w-9 h-9 rounded-xl bg-card2 flex items-center justify-center text-slate-200 active:scale-95">›</button>
+        </div>
+
+        <div class="rounded-3xl bg-gradient-to-br from-[#171D24] via-[#13181E] to-[#0E1318] border border-border p-4 shadow-lg">
+          <div class="flex items-center justify-between">
+            <span class="text-xs uppercase tracking-wider text-muted">Số dư tuần</span>
+            <button id="btnResetDayFilter" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-[#00FF66]/15 text-[#00FF66] font-medium">Xem cả tuần</button>
+          </div>
+          <div id="weekNet" class="text-3xl font-extrabold mt-1 num tracking-tight">0đ</div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-4">
+            <div class="rounded-2xl bg-card2/90 border border-white/5 p-3">
+              <div class="text-[11px] text-muted flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-income"></span> Thu nhập
+              </div>
+              <div id="weekIncome" class="text-base font-bold text-income mt-1 num">0đ</div>
+            </div>
+            <div class="rounded-2xl bg-card2/90 border border-white/5 p-3">
+              <div class="text-[11px] text-muted flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-expense"></span> Chi tiêu
+              </div>
+              <div id="weekExpense" class="text-base font-bold text-expense mt-1 num">0đ</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-muted">Lịch 7 ngày (T2 – CN)</h2>
+            <span class="text-[11px] text-muted">Chạm để lọc ngày</span>
+          </div>
+          <div id="dayStrip" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="listTitle" class="text-xs font-semibold uppercase tracking-wider text-muted">Giao dịch trong tuần</h2>
+            <span id="txCount" class="text-xs text-muted num">0 mục</span>
+          </div>
+          <div id="txList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB: BÁO CÁO -->
+      <section id="viewReport" class="hidden space-y-4">
+        <div class="flex items-center justify-between bg-card border border-border rounded-2xl px-3 py-2">
+          <button class="btnPrevWeekSync w-9 h-9 rounded-xl bg-card2 flex items-center justify-center text-slate-200">‹</button>
+          <div id="reportWeekLabel" class="text-sm font-bold text-white num"></div>
+          <button class="btnNextWeekSync w-9 h-9 rounded-xl bg-card2 flex items-center justify-center text-slate-200">›</button>
+        </div>
+
+        <div class="bg-card border border-border rounded-3xl p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-muted mb-3">Thu vs Chi theo ngày</div>
+          <div class="h-52">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-card border border-border rounded-3xl p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-muted mb-3">Tỷ trọng danh mục chi tiêu</div>
+          <div class="h-52 flex items-center justify-center">
+            <canvas id="pieChart"></canvas>
+          </div>
+          <div id="categoryBreakdown" class="mt-4 space-y-2.5"></div>
+        </div>
+
+        <div class="bg-card border border-border rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold text-white">Sao lưu & Khôi phục</div>
+            <div class="text-[11px] text-muted">Xuất JSON để giữ dữ liệu khi đổi máy/APK</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnExportJson" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-card2 border border-border text-slate-200">Xuất</button>
+            <label class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-card2 border border-border text-slate-200 cursor-pointer">
+              Nhập <input id="importJsonFile" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Bottom Nav -->
+    <nav class="fixed bottom-0 inset-x-0 z-40">
+      <div class="max-w-md mx-auto glass-nav px-6 py-2.5 flex items-center justify-between">
+        <button data-tab="week" class="nav-btn flex flex-col items-center gap-1 text-[#00FF66]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span class="text-[11px] font-semibold">Tuần</span>
+        </button>
+
+        <button id="btnOpenAdd" class="-mt-7 w-14 h-14 rounded-2xl bg-[#00FF66] text-[#07110B] shadow-lg shadow-[#00FF66]/25 flex items-center justify-center active:scale-95 transition" title="Thêm giao dịch">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+
+        <button data-tab="report" class="nav-btn flex flex-col items-center gap-1 text-muted">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="7" width="3" height="11"/><rect x="17" y="10" width="3" height="8"/></svg>
+          <span class="text-[11px] font-medium">Báo cáo</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- BOTTOM SHEET: ADD / EDIT TRANSACTION -->
+  <div id="txSheet" class="fixed inset-0 z-50 hidden">
+    <div id="txBackdrop" class="absolute inset-0 bg-black/70 backdrop-blur-xs"></div>
+    <div class="relative max-w-md mx-auto h-full flex items-end pointer-events-none">
+      <div class="w-full pointer-events-auto bg-[#12161B] border-t border-border rounded-t-3xl p-4 max-h-[92vh] overflow-y-auto no-scrollbar space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="sheetTitle" class="text-base font-bold text-white">Thêm giao dịch</h3>
+          <div class="flex items-center gap-2">
+            <button id="btnDeleteTx" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-expense/15 text-expense border border-expense/30">Xóa</button>
+            <button id="btnCloseSheet" class="w-8 h-8 rounded-full bg-card2 text-slate-300 flex items-center justify-center">✕</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 bg-card p-1 rounded-2xl border border-border">
+          <button id="typeExpense" type="button" class="py-2 rounded-xl text-sm font-bold bg-expense/20 text-expense">Chi tiêu</button>
+          <button id="typeIncome" type="button" class="py-2 rounded-xl text-sm font-bold text-muted">Thu nhập</button>
+        </div>
+
+        <div class="bg-card border border-border rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between text-xs text-muted">
+            <span>Số tiền (hỗ trợ +, -, *, / hoặc số)</span>
+            <button id="btnEvalExpr" type="button" class="px-2 py-0.5 rounded-lg bg-[#00FF66]/15 text-[#00FF66] font-semibold">Tính =</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="txAmountInput" type="text" inputmode="decimal" placeholder="0"
+              class="w-full bg-transparent text-2xl font-extrabold text-white num focus:outline-none" />
+            <span class="text-muted font-bold">đ</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+            <button type="button" data-delta="-100000" class="delta-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-card2 text-expense border border-white/5">-100k</button>
+            <button type="button" data-delta="-50000" class="delta-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-card2 text-expense border border-white/5">-50k</button>
+            <button type="button" data-delta="-10000" class="delta-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-card2 text-expense border border-white/5">-10k</button>
+            <button type="button" data-delta="10000" class="delta-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-card2 text-[#00FF66] border border-white/5">+10k</button>
+            <button type="button" data-delta="50000" class="delta-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-card2 text-[#00FF66] border border-white/5">+50k</button>
+            <button type="button" data-delta="100000" class="delta-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-card2 text-[#00FF66] border border-white/5">+100k</button>
+            <button type="button" data-delta="500000" class="delta-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-card2 text-[#00FF66] border border-white/5">+500k</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-card border border-border rounded-2xl px-3 py-2">
+          <button id="btnPrevDay" type="button" class="w-8 h-8 rounded-xl bg-card2 text-slate-200">‹</button>
+          <input id="txDateInput" type="date" class="bg-transparent text-sm font-semibold text-white num focus:outline-none" />
+          <button id="btnNextDay" type="button" class="w-8 h-8 rounded-xl bg-card2 text-slate-200">›</button>
+        </div>
+
+        <input id="txNoteInput" type="text" placeholder="Ghi chú (vd: Cà phê sáng, dây điện 12V...)"
+          class="w-full bg-card border border-border rounded-2xl px-4 py-3 text-sm text-white placeholder:text-muted focus:outline-none focus:border-[#00FF66]" />
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">Danh mục</span>
+            <span class="text-[11px] text-muted">Chạm "Sửa" để tùy chỉnh</span>
+          </div>
+          <div id="categoryGrid" class="grid grid-cols-4 gap-2"></div>
+        </div>
+
+        <button id="btnSaveTx" type="button" class="w-full py-3.5 rounded-2xl bg-[#00FF66] text-[#07110B] font-extrabold text-sm active:scale-[0.99]">
+          Lưu giao dịch
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SỬA DANH MỤC -->
+  <div id="catModal" class="fixed inset-0 z-[60] hidden">
+    <div id="catBackdrop" class="absolute inset-0 bg-black/75"></div>
+    <div class="relative max-w-md mx-auto h-full flex items-center p-4 pointer-events-none">
+      <div class="w-full pointer-events-auto bg-[#14191F] border border-border rounded-3xl p-4 max-h-[88vh] overflow-y-auto no-scrollbar space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-white">Chỉnh sửa danh mục</h3>
+            <p id="catModalSubtitle" class="text-xs text-muted">Đổi tên, icon, màu sắc hoặc thêm mới</p>
+          </div>
+          <button id="btnCloseCatModal" class="w-8 h-8 rounded-full bg-card2 text-slate-300">✕</button>
+        </div>
+
+        <div>
+          <div class="text-xs text-muted mb-1.5">Chọn mục cần sửa</div>
+          <div id="catEditList" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="bg-card border border-border rounded-2xl p-3 space-y-3">
+          <div>
+            <label class="text-xs text-muted block mb-1">Tên danh mục</label>
+            <input id="catNameInput" type="text" placeholder="Ví dụ: Ăn uống"
+              class="w-full bg-card2 border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-[#00FF66]" />
+          </div>
+
+          <div>
+            <label class="text-xs text-muted block mb-1.5">Màu sắc</label>
+            <div class="flex items-center gap-2 flex-wrap">
+              <div id="catColorSwatches" class="flex items-center gap-1.5 flex-wrap"></div>
+              <input id="catColorInput" type="color" value="#00FF66" class="w-9 h-8 rounded-lg bg-transparent border-0 cursor-pointer" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs text-muted block mb-1.5">Icon SVG</label>
+            <div id="catIconPicker" class="grid grid-cols-6 gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btnAddNewCat" type="button" class="py-2.5 rounded-xl text-xs font-bold bg-card2 border border-border text-white">+ Thêm mới</button>
+          <button id="btnSaveCat" type="button" class="py-2.5 rounded-xl text-xs font-bold bg-[#00FF66] text-[#07110B]">Lưu mục</button>
+          <button id="btnDeleteCat" type="button" class="py-2.5 rounded-xl text-xs font-bold bg-expense/15 border border-expense/30 text-expense">Xóa mục</button>
+        </div>
+
+        <button id="btnResetCats" type="button" class="w-full py-2 rounded-xl text-xs text-muted hover:text-white border border-border/70">
+          Khôi phục danh mục mặc định
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY_TX = 'chudang_tx_v1';
+    const STORAGE_KEY_CATS = 'chudang_cats_v1';
+
+    const ICONS = {
+      food: '<path d="M4 3v8a4 4 0 0 0 4 4v6M8 3v5M12 3v5M18 3v18M18 3c2 2 3 5 3 8h-3"/>',
+      bag: '<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
+      shirt: '<path d="M8 4l4 2 4-2 5 4-3 4-2-1v9H10v-9l-2 1-3-4 5-4z"/>',
+      sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+      heart: '<path d="M12 21s-7-4.35-9.33-8.57A5.5 5.5 0 0 1 12 6.2a5.5 5.5 0 0 1 9.33 6.23C19 16.65 12 21 12 21z"/>',
+      book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+      bolt: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+      car: '<path d="M5 17h14l-1-6H6l-1 6z"/><path d="M3 17v3h2v-3m14 0v3h2v-3"/><circle cx="7.5" cy="14" r="1"/><circle cx="16.5" cy="14" r="1"/>',
+      phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+      home: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3V10.5z"/>',
+      wallet: '<path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 14h2"/>',
+      pig: '<path d="M19 11a7 7 0 0 0-14 0c0 3 2 5 4 6v3h6v-3c2-1 4-3 4-6z"/><circle cx="9.5" cy="10.5" r="1"/>',
+      gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8c-2-3-5-3-5-1s2 2 5 1c3 1 5 1 5-1s-3-2-5 1z"/>',
+      trend: '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+      coins: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/><path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/>',
+      edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>'
+    };
+
+    const SWATCHES = ['#FB7185', '#F97316', '#FACC15', '#00FF66', '#38BDF8', '#A78BFA', '#F472B6', '#94A3B8'];
+
+    const DEFAULT_CATS = {
+      expense: [
+        { id: 'food', name: 'Ăn uống', color: '#FB7185', icon: 'food' },
+        { id: 'daily', name: 'Hàng ngày', color: '#F97316', icon: 'bag' },
+        { id: 'clothes', name: 'Quần áo', color: '#A78BFA', icon: 'shirt' },
+        { id: 'beauty', name: 'Mỹ phẩm', color: '#F472B6', icon: 'sparkle' },
+        { id: 'social', name: 'Giao lưu', color: '#FACC15', icon: 'users' },
+        { id: 'health', name: 'Y tế', color: '#34D399', icon: 'heart' },
+        { id: 'edu', name: 'Giáo dục', color: '#60A5FA', icon: 'book' },
+        { id: 'elec', name: 'Tiền điện', color: '#FBBF24', icon: 'bolt' },
+        { id: 'travel', name: 'Đi lại', color: '#38BDF8', icon: 'car' },
+        { id: 'phone', name: 'Liên lạc', color: '#94A3B8', icon: 'phone' },
+        { id: 'home', name: 'Tiền nhà', color: '#C084FC', icon: 'home' }
+      ],
+      income: [
+        { id: 'salary', name: 'Tiền lương', color: '#00FF66', icon: 'wallet' },
+        { id: 'side', name: 'Phụ cấp', color: '#38BDF8', icon: 'pig' },
+        { id: 'bonus', name: 'Tiền thưởng', color: '#FACC15', icon: 'gift' },
+        { id: 'invest', name: 'Đầu tư', color: '#A78BFA', icon: 'trend' },
+        { id: 'temp', name: 'Thu tạm', color: '#F472B6', icon: 'coins' }
+      ]
+    };
+
+    function loadCats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CATS);
+        if (!raw) return structuredClone(DEFAULT_CATS);
+        const parsed = JSON.parse(raw);
+        return {
+          expense: Array.isArray(parsed.expense) && parsed.expense.length ? parsed.expense : structuredClone(DEFAULT_CATS.expense),
+          income: Array.isArray(parsed.income) && parsed.income.length ? parsed.income : structuredClone(DEFAULT_CATS.income)
+        };
+      } catch {
+        return structuredClone(DEFAULT_CATS);
+      }
+    }
+
+    function loadTx() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_TX);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    let cats = loadCats();
+    let txs = loadTx();
+
+    function saveCats() { localStorage.setItem(STORAGE_KEY_CATS, JSON.stringify(cats)); }
+    function saveTx() { localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(txs)); }
+
+    function toISO(d) {
+      const off = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - off * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function getMonday(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return toISO(d);
+    }
+
+    function addDays(dateStr, n) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + n);
+      return toISO(d);
+    }
+
+    function formatVND(n) {
+      return Math.round(Number(n) || 0).toLocaleString('vi-VN') + 'đ';
+    }
+
+    function formatDM(dateStr) {
+      const [, m, d] = dateStr.split('-');
+      return `${d}/${m}`;
+    }
+
+    function renderIconSVG(iconKey, color, cls = 'w-5 h-5') {
+      const path = ICONS[iconKey] || ICONS.coins;
+      return `<svg class="${cls}" style="color:${color}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${path}</svg>`;
+    }
+
+    const todayISO = toISO(new Date());
+    let currentWeekStart = getMonday(todayISO);
+    let selectedDayFilter = null;
+    let activeTab = 'week';
+
+    let editingTxId = null;
+    let sheetType = 'expense';
+    let selectedCatId = null;
+    let editingCatId = null;
+
+    let barChart = null;
+    let pieChart = null;
+
+    function getWeekDays(startISO) {
+      const labels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+      return labels.map((label, i) => ({ label, iso: addDays(startISO, i) }));
+    }
+
+    function getCatInfo(type, id) {
+      const list = cats[type] || [];
+      return list.find(c => c.id === id) || { id: 'fallback', name: 'Danh mục', color: '#94A3B8', icon: 'coins' };
+    }
+
+    function getFilteredTx() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const weekEnd = addDays(currentWeekStart, 6);
+      return txs.filter(t => {
+        if (selectedDayFilter) {
+          if (t.date !== selectedDayFilter) return false;
+        } else {
+          if (t.date < currentWeekStart || t.date > weekEnd) return false;
+        }
+        if (q) {
+          const cat = getCatInfo(t.type, t.categoryId);
+          const hay = `${t.note || ''} ${cat.name} ${t.amount}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+    }
+
+    function renderWeek() {
+      const days = getWeekDays(currentWeekStart);
+      const weekEnd = days[6].iso;
+      document.getElementById('weekLabel').textContent = `${formatDM(currentWeekStart)} – ${formatDM(weekEnd)}`;
+
+      const weekTx = txs.filter(t => t.date >= currentWeekStart && t.date <= weekEnd);
+      const inc = weekTx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const exp = weekTx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const net = inc - exp;
+
+      document.getElementById('weekIncome').textContent = formatVND(inc);
+      document.getElementById('weekExpense').textContent = formatVND(exp);
+      const netEl = document.getElementById('weekNet');
+      netEl.textContent = (net >= 0 ? '+' : '') + formatVND(net);
+      netEl.className = `text-3xl font-extrabold mt-1 num tracking-tight ${net >= 0 ? 'text-[#00FF66]' : 'text-expense'}`;
+
+      const badge = document.getElementById('weekFilterBadge');
+      const resetBtn = document.getElementById('btnResetDayFilter');
+      if (selectedDayFilter) {
+        badge.textContent = `Đang lọc: ${formatDM(selectedDayFilter)}`;
+        badge.classList.remove('hidden');
+        resetBtn.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+      }
+
+      const strip = document.getElementById('dayStrip');
+      strip.innerHTML = days.map(d => {
+        const dayTx = weekTx.filter(t => t.date === d.iso);
+        const hasInc = dayTx.some(t => t.type === 'income');
+        const hasExp = dayTx.some(t => t.type === 'expense');
+        const active = selectedDayFilter === d.iso;
+        const isToday = d.iso === todayISO;
+        return `
+          <button data-day="${d.iso}" class="day-pill rounded-2xl py-2 px-1 flex flex-col items-center gap-1 border transition ${
+            active ? 'bg-[#00FF66]/15 border-[#00FF66] text-white' : 'bg-card border-border text-slate-300'
+          }">
+            <span class="text-[10px] ${isToday ? 'text-[#00FF66] font-bold' : 'text-muted'}">${d.label}</span>
+            <span class="text-xs font-bold num">${d.iso.slice(8)}</span>
+            <div class="flex items-center gap-0.5 h-1.5">
+              ${hasInc ? '<span class="w-1.5 h-1.5 rounded-full bg-income"></span>' : ''}
+              ${hasExp ? '<span class="w-1.5 h-1.5 rounded-full bg-expense"></span>' : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      strip.querySelectorAll('.day-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const iso = btn.dataset.day;
+          selectedDayFilter = selectedDayFilter === iso ? null : iso;
+          renderWeek();
+        });
+      });
+
+      const filtered = getFilteredTx();
+      document.getElementById('txCount').textContent = `${filtered.length} mục`;
+      document.getElementById('listTitle').textContent = selectedDayFilter ? `Giao dịch ${formatDM(selectedDayFilter)}` : 'Giao dịch trong tuần';
+
+      const listEl = document.getElementById('txList');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="bg-card border border-border rounded-3xl p-8 text-center text-sm text-muted">Chưa có giao dịch nào. Nhấn nút <span class="text-[#00FF66] font-bold">+</span> để thêm.</div>`;
+        return;
+      }
+
+      const grouped = {};
+      for (const t of filtered) {
+        if (!grouped[t.date]) grouped[t.date] = [];
+        grouped[t.date].push(t);
+      }
+
+      listEl.innerHTML = Object.keys(grouped).map(date => {
+        const items = grouped[date];
+        const daySum = items.reduce((s, t) => s + (t.type === 'income' ? t.amount : -t.amount), 0);
+        return `
+          <div class="bg-card border border-border rounded-3xl overflow-hidden">
+            <div class="px-3.5 py-2 bg-card2/60 flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-200 num">${formatDM(date)} (${date})</span>
+              <span class="font-bold num ${daySum >= 0 ? 'text-income' : 'text-expense'}">${daySum >= 0 ? '+' : ''}${formatVND(daySum)}</span>
+            </div>
+            <div class="divide-y divide-border/70">
+              ${items.map(t => {
+                const c = getCatInfo(t.type, t.categoryId);
+                return `
+                  <button data-id="${t.id}" class="tx-item w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] active:bg-white/[0.04]">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border border-white/5" style="background:${c.color}18">
+                        ${renderIconSVG(c.icon, c.color, 'w-5 h-5')}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white truncate">${c.name}</div>
+                        <div class="text-xs text-muted truncate">${t.note || 'Không có ghi chú'}</div>
+                      </div>
+                    </div>
+                    <div class="text-sm font-extrabold num shrink-0 ${t.type === 'income' ? 'text-income' : 'text-expense'}">
+                      ${t.type === 'income' ? '+' : '-'}${formatVND(t.amount)}
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.tx-item').forEach(el => {
+        el.addEventListener('click', () => openEditSheet(el.dataset.id));
+      });
+    }
+
+    function renderReport() {
+      const days = getWeekDays(currentWeekStart);
+      document.getElementById('reportWeekLabel').textContent = `${formatDM(currentWeekStart)} – ${formatDM(days[6].iso)}`;
+
+      const incByDay = days.map(d => txs.filter(t => t.date === d.iso && t.type === 'income').reduce((s, t) => s + t.amount, 0));
+      const expByDay = days.map(d => txs.filter(t => t.date === d.iso && t.type === 'expense').reduce((s, t) => s + t.amount, 0));
+
+      if (barChart) barChart.destroy();
+      barChart = new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+          labels: days.map(d => d.label),
+          datasets: [
+            { label: 'Thu', data: incByDay, backgroundColor: '#38BDF8', borderRadius: 6 },
+            { label: 'Chi', data: expByDay, backgroundColor: '#FB7185', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#CBD5E1', boxWidth: 10 } } },
+          scales: {
+            x: { ticks: { color: '#94A3B8' }, grid: { display: false } },
+            y: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+          }
+        }
+      });
+
+      const weekExp = txs.filter(t => t.date >= currentWeekStart && t.date <= days[6].iso && t.type === 'expense');
+      const totalExp = weekExp.reduce((s, t) => s + t.amount, 0);
+      const map = {};
+      for (const t of weekExp) {
+        map[t.categoryId] = (map[t.categoryId] || 0) + t.amount;
+      }
+      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+
+      if (pieChart) pieChart.destroy();
+      pieChart = new Chart(document.getElementById('pieChart'), {
+        type: 'doughnut',
+        data: {
+          labels: entries.length ? entries.map(([id]) => getCatInfo('expense', id).name) : ['Chưa có chi'],
+          datasets: [{
+            data: entries.length ? entries.map(([, v]) => v) : [1],
+            backgroundColor: entries.length ? entries.map(([id]) => getCatInfo('expense', id).color) : ['#232931'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      const bd = document.getElementById('categoryBreakdown');
+      if (!entries.length) {
+        bd.innerHTML = `<div class="text-xs text-muted text-center">Tuần này chưa có khoản chi tiêu.</div>`;
+      } else {
+        bd.innerHTML = entries.map(([id, val]) => {
+          const c = getCatInfo('expense', id);
+          const pct = totalExp ? Math.round((val / totalExp) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-200 flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background:${c.color}"></span>${c.name}
+                </span>
+                <span class="num text-slate-300">${formatVND(val)} (${pct}%)</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-card2 overflow-hidden">
+                <div class="h-full rounded-full" style="width:${pct}%;background:${c.color}"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function evalAmountExpr(raw) {
+      const cleaned = String(raw || '').replace(/[^\d+\-*/().]/g, '');
+      if (!cleaned) return 0;
+      try {
+        const res = Function(`"use strict"; return (${cleaned});`)();
+        if (typeof res !== 'number' || !Number.isFinite(res)) return 0;
+        return Math.max(0, Math.round(res));
+      } catch {
+        return 0;
+      }
+    }
+
+    function openAddSheet() {
+      editingTxId = null;
+      sheetType = 'expense';
+      document.getElementById('sheetTitle').textContent = 'Thêm giao dịch';
+      document.getElementById('btnDeleteTx').classList.add('hidden');
+      document.getElementById('txAmountInput').value = '';
+      document.getElementById('txDateInput').value = selectedDayFilter || todayISO;
+      document.getElementById('txNoteInput').value = '';
+      selectedCatId = cats[sheetType][0]?.id || null;
+      syncTypeButtons();
+      renderCategoryGrid();
+      document.getElementById('txSheet').classList.remove('hidden');
+    }
+
+    function openEditSheet(id) {
+      const tx = txs.find(t => t.id === id);
+      if (!tx) return;
+      editingTxId = tx.id;
+      sheetType = tx.type;
+      document.getElementById('sheetTitle').textContent = 'Sửa giao dịch';
+      document.getElementById('btnDeleteTx').classList.remove('hidden');
+      document.getElementById('txAmountInput').value = String(tx.amount);
+      document.getElementById('txDateInput').value = tx.date;
+      document.getElementById('txNoteInput').value = tx.note || '';
+      selectedCatId = tx.categoryId;
+      syncTypeButtons();
+      renderCategoryGrid();
+      document.getElementById('txSheet').classList.remove('hidden');
+    }
+
+    function closeSheet() {
+      document.getElementById('txSheet').classList.add('hidden');
+    }
+
+    function syncTypeButtons() {
+      const expBtn = document.getElementById('typeExpense');
+      const incBtn = document.getElementById('typeIncome');
+      if (sheetType === 'expense') {
+        expBtn.className = 'py-2 rounded-xl text-sm font-bold bg-expense/20 text-expense';
+        incBtn.className = 'py-2 rounded-xl text-sm font-bold text-muted';
+      } else {
+        incBtn.className = 'py-2 rounded-xl text-sm font-bold bg-income/20 text-income';
+        expBtn.className = 'py-2 rounded-xl text-sm font-bold text-muted';
+      }
+    }
+
+    function renderCategoryGrid() {
+      const grid = document.getElementById('categoryGrid');
+      const list = cats[sheetType] || [];
+      if (!list.some(c => c.id === selectedCatId)) {
+        selectedCatId = list[0]?.id || null;
+      }
+
+      const catCards = list.map(c => {
+        const active = c.id === selectedCatId;
+        return `
+          <button type="button" data-cat="${c.id}" class="cat-pick rounded-2xl p-2.5 flex flex-col items-center gap-1.5 border transition ${
+            active ? 'bg-card2 border-[#00FF66]' : 'bg-card border-border'
+          }">
+            ${renderIconSVG(c.icon, c.color, 'w-5 h-5')}
+            <span class="text-[11px] font-medium text-slate-200 truncate w-full text-center">${c.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      const editCard = `
+        <button type="button" id="btnOpenCatModal" class="rounded-2xl p-2.5 flex flex-col items-center gap-1.5 border border-dashed border-[#00FF66]/60 bg-[#00FF66]/10 text-[#00FF66]">
+          ${renderIconSVG('edit', '#00FF66', 'w-5 h-5')}
+          <span class="text-[11px] font-bold">Sửa</span>
+        </button>
+      `;
+
+      grid.innerHTML = catCards + editCard;
+
+      grid.querySelectorAll('.cat-pick').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCatId = btn.dataset.cat;
+          renderCategoryGrid();
+        });
+      });
+
+      document.getElementById('btnOpenCatModal').addEventListener('click', openCatModal);
+    }
+
+    function openCatModal() {
+      const list = cats[sheetType];
+      editingCatId = list.some(c => c.id === selectedCatId) ? selectedCatId : (list[0]?.id || null);
+      document.getElementById('catModalSubtitle').textContent = `Đang chỉnh danh mục ${sheetType === 'expense' ? 'Chi tiêu' : 'Thu nhập'}`;
+      renderCatEditorForm();
+      document.getElementById('catModal').classList.remove('hidden');
+    }
+
+    function renderCatEditorForm() {
+      const list = cats[sheetType];
+      const editListEl = document.getElementById('catEditList');
+      editListEl.innerHTML = list.map(c => `
+        <button type="button" data-cid="${c.id}" class="cid-btn px-2.5 py-1 rounded-xl text-xs font-semibold border ${
+          c.id === editingCatId ? 'bg-[#00FF66]/15 border-[#00FF66] text-[#00FF66]' : 'bg-card border-border text-slate-300'
+        }">${c.name}</button>
+      `).join('');
+
+      editListEl.querySelectorAll('.cid-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          editingCatId = b.dataset.cid;
+          renderCatEditorForm();
+        });
+      });
+
+      const current = list.find(c => c.id === editingCatId) || list[0];
+      document.getElementById('catNameInput').value = current ? current.name : '';
+      const color = current ? current.color : '#00FF66';
+      document.getElementById('catColorInput').value = color;
+
+      const swatchesEl = document.getElementById('catColorSwatches');
+      swatchesEl.innerHTML = SWATCHES.map(hex => `
+        <button type="button" data-hex="${hex}" class="hex-btn w-6 h-6 rounded-full border ${color.toLowerCase() === hex.toLowerCase() ? 'border-white scale-110' : 'border-transparent'}" style="background:${hex}"></button>
+      `).join('');
+      swatchesEl.querySelectorAll('.hex-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          document.getElementById('catColorInput').value = b.dataset.hex;
+        });
+      });
+
+      const iconKey = current ? current.icon : 'coins';
+      const iconPicker = document.getElementById('catIconPicker');
+      iconPicker.innerHTML = Object.keys(ICONS).filter(k => k !== 'edit').map(k => `
+        <button type="button" data-icon="${k}" class="ico-btn h-10 rounded-xl flex items-center justify-center border ${
+          iconKey === k ? 'bg-[#00FF66]/15 border-[#00FF66]' : 'bg-card2 border-border'
+        }">${renderIconSVG(k, '#F3F6FA', 'w-4 h-4')}</button>
+      `).join('');
+      iconPicker.dataset.selected = iconKey;
+      iconPicker.querySelectorAll('.ico-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          iconPicker.dataset.selected = b.dataset.icon;
+          iconPicker.querySelectorAll('.ico-btn').forEach(x => x.classList.remove('bg-[#00FF66]/15', 'border-[#00FF66]'));
+          b.classList.add('bg-[#00FF66]/15', 'border-[#00FF66]');
+        });
+      });
+    }
+
+    document.getElementById('btnOpenAdd').addEventListener('click', openAddSheet);
+    document.getElementById('btnCloseSheet').addEventListener('click', closeSheet);
+    document.getElementById('txBackdrop').addEventListener('click', closeSheet);
+
+    document.getElementById('typeExpense').addEventListener('click', () => {
+      sheetType = 'expense';
+      syncTypeButtons();
+      renderCategoryGrid();
+    });
+    document.getElementById('typeIncome').addEventListener('click', () => {
+      sheetType = 'income';
+      syncTypeButtons();
+      renderCategoryGrid();
+    });
+
+    document.getElementById('btnEvalExpr').addEventListener('click', () => {
+      const inp = document.getElementById('txAmountInput');
+      inp.value = String(evalAmountExpr(inp.value));
+    });
+
+    document.querySelectorAll('.delta-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const delta = Number(btn.dataset.delta);
+        const inp = document.getElementById('txAmountInput');
+        const current = evalAmountExpr(inp.value);
+        inp.value = String(Math.max(0, current + delta));
+      });
+    });
+
+    document.getElementById('btnPrevDay').addEventListener('click', () => {
+      const inp = document.getElementById('txDateInput');
+      if (inp.value) inp.value = addDays(inp.value, -1);
+    });
+    document.getElementById('btnNextDay').addEventListener('click', () => {
+      const inp = document.getElementById('txDateInput');
+      if (inp.value) inp.value = addDays(inp.value, 1);
+    });
+
+    document.getElementById('btnSaveTx').addEventListener('click', () => {
+      const amount = evalAmountExpr(document.getElementById('txAmountInput').value);
+      const date = document.getElementById('txDateInput').value || todayISO;
+      const note = document.getElementById('txNoteInput').value.trim();
+      if (!amount) {
+        alert('Vui lòng nhập số tiền lớn hơn 0.');
+        return;
+      }
+      if (editingTxId) {
+        txs = txs.map(t => t.id === editingTxId ? { ...t, type: sheetType, amount, date, note, categoryId: selectedCatId } : t);
+      } else {
+        txs.push({
+          id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: sheetType,
+          amount,
+          date,
+          note,
+          categoryId: selectedCatId,
+          createdAt: Date.now()
+        });
+      }
+      saveTx();
+      closeSheet();
+      renderWeek();
+      if (activeTab === 'report') renderReport();
+    });
+
+    document.getElementById('btnDeleteTx').addEventListener('click', () => {
+      if (!editingTxId) return;
+      txs = txs.filter(t => t.id !== editingTxId);
+      saveTx();
+      closeSheet();
+      renderWeek();
+      if (activeTab === 'report') renderReport();
+    });
+
+    document.getElementById('btnCloseCatModal').addEventListener('click', () => document.getElementById('catModal').classList.add('hidden'));
+    document.getElementById('catBackdrop').addEventListener('click', () => document.getElementById('catModal').classList.add('hidden'));
+
+    document.getElementById('btnSaveCat').addEventListener('click', () => {
+      const name = document.getElementById('catNameInput').value.trim();
+      const color = document.getElementById('catColorInput').value;
+      const icon = document.getElementById('catIconPicker').dataset.selected || 'coins';
+      if (!name) return;
+      cats[sheetType] = cats[sheetType].map(c => c.id === editingCatId ? { ...c, name, color, icon } : c);
+      saveCats();
+      renderCategoryGrid();
+      renderCatEditorForm();
+      renderWeek();
+    });
+
+    document.getElementById('btnAddNewCat').addEventListener('click', () => {
+      const name = document.getElementById('catNameInput').value.trim() || 'Mục mới';
+      const color = document.getElementById('catColorInput').value;
+      const icon = document.getElementById('catIconPicker').dataset.selected || 'coins';
+      const newCat = { id: 'cat_' + Date.now().toString(36), name, color, icon };
+      cats[sheetType].push(newCat);
+      editingCatId = newCat.id;
+      selectedCatId = newCat.id;
+      saveCats();
+      renderCategoryGrid();
+      renderCatEditorForm();
+    });
+
+    document.getElementById('btnDeleteCat').addEventListener('click', () => {
+      if (cats[sheetType].length <= 1) {
+        alert('Cần giữ lại ít nhất 1 danh mục.');
+        return;
+      }
+      cats[sheetType] = cats[sheetType].filter(c => c.id !== editingCatId);
+      editingCatId = cats[sheetType][0].id;
+      selectedCatId = editingCatId;
+      saveCats();
+      renderCategoryGrid();
+      renderCatEditorForm();
+      renderWeek();
+    });
+
+    document.getElementById('btnResetCats').addEventListener('click', () => {
+      cats = structuredClone(DEFAULT_CATS);
+      saveCats();
+      editingCatId = cats[sheetType][0].id;
+      selectedCatId = editingCatId;
+      renderCategoryGrid();
+      renderCatEditorForm();
+      renderWeek();
+    });
+
+    function shiftWeek(delta) {
+      currentWeekStart = addDays(currentWeekStart, delta * 7);
+      selectedDayFilter = null;
+      renderWeek();
+      if (activeTab === 'report') renderReport();
+    }
+
+    document.getElementById('btnPrevWeek').addEventListener('click', () => shiftWeek(-1));
+    document.getElementById('btnNextWeek').addEventListener('click', () => shiftWeek(1));
+    document.querySelectorAll('.btnPrevWeekSync').forEach(b => b.addEventListener('click', () => shiftWeek(-1)));
+    document.querySelectorAll('.btnNextWeekSync').forEach(b => b.addEventListener('click', () => shiftWeek(1)));
+
+    document.getElementById('btnToday').addEventListener('click', () => {
+      currentWeekStart = getMonday(todayISO);
+      selectedDayFilter = null;
+      renderWeek();
+      if (activeTab === 'report') renderReport();
+    });
+
+    document.getElementById('btnResetDayFilter').addEventListener('click', () => {
+      selectedDayFilter = null;
+      renderWeek();
+    });
+
+    document.getElementById('btnSearchToggle').addEventListener('click', () => {
+      const wrap = document.getElementById('searchWrap');
+      wrap.classList.toggle('hidden');
+      if (!wrap.classList.contains('hidden')) document.getElementById('searchInput').focus();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      document.getElementById('btnClearSearch').classList.toggle('hidden', !e.target.value);
+      renderWeek();
+    });
+
+    document.getElementById('btnClearSearch').addEventListener('click', () => {
+      const inp = document.getElementById('searchInput');
+      inp.value = '';
+      document.getElementById('btnClearSearch').classList.add('hidden');
+      renderWeek();
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          const isAct = b.dataset.tab === activeTab;
+          b.classList.toggle('text-[#00FF66]', isAct);
+          b.classList.toggle('text-muted', !isAct);
+        });
+        document.getElementById('viewWeek').classList.toggle('hidden', activeTab !== 'week');
+        document.getElementById('viewReport').classList.toggle('hidden', activeTab !== 'report');
+        if (activeTab === 'report') renderReport();
+      });
+    });
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ cats, txs }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chudang-thu-chi-${todayISO}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importJsonFile').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.txs)) { txs = data.txs; saveTx(); }
+        if (data.cats?.expense && data.cats?.income) { cats = data.cats; saveCats(); }
+        renderWeek();
+        if (activeTab === 'report') renderReport();
+        alert('Đã nhập dữ liệu thành công.');
+      } catch {
+        alert('File JSON không hợp lệ.');
+      }
+      e.target.value = '';
+    });
+
+    renderWeek();
+  </script>
+</body>
+</html>
